@@ -1,16 +1,26 @@
-# React + Vite
+# Flash-Lanches — Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Interface React + Vite + Tailwind CSS.
 
-Currently, two official plugins are available:
+## Requisitos
+- Node.js 20 ou superior (recomendado)
+- npm
+- Backend Flash-Lanches em execução
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Instalação
+```bash
+npm install
+cp .env.example .env
+npm run dev
+```
 
-## React Compiler
+A aplicação usa `VITE_API_URL` para localizar o backend. Em desenvolvimento, o padrão é `http://localhost:3000`. Em produção, configure essa variável com a URL pública da API e gere novamente o build (`npm run build`).
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Funcionalidades conectadas à API
+- Cardápio consultado em `GET /products`.
+- Cadastro e desativação de produtos.
+- Cadastro e listagem de clientes.
+- Criação e consulta de pedidos.
+- Atualização do fluxo de pedidos na cozinha.
 
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+O cardápio mantém itens demonstrativos como fallback quando a API ainda não possui produtos ou está indisponível. Pedidos e cadastros exigem a API ativa.
