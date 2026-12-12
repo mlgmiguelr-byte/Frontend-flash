@@ -1,0 +1,45 @@
+/* Responsive dashboard and login; no PWA or API changes. */
+html, body, #root { min-width: 0; min-height: 100%; margin: 0; }
+.flash-dashboard, .flash-login { overflow-wrap: anywhere; }
+.flash-dashboard main, .flash-dashboard main * { min-width: 0; }
+.flash-dashboard img { max-width: 100%; }
+.flash-header { gap: 1rem; flex-wrap: wrap; }
+.flash-header > div:first-child { flex: 0 1 auto; }
+.flash-nav { justify-content: flex-end; }
+.flash-nav button, .flash-dashboard main button { min-height: 44px; }
+.flash-dashboard main input, .flash-dashboard main select, .flash-dashboard main textarea { max-width: 100%; }
+.flash-dashboard main .flex.justify-between { flex-wrap: wrap; gap: .5rem; }
+.flash-dashboard main svg, .flash-header svg { flex-shrink: 0; }
+.flash-kitchen { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.flash-login .flash-shell > * { min-width: 0; }
+.flash-login .flash-password button { min-width: 44px; min-height: 44px; top: 50%; right: 4px; transform: translateY(-50%); display:grid; place-items:center; }
+@media (min-width: 1200px) {
+ .flash-dashboard main, .flash-header { max-width: 1440px; }
+ .flash-kitchen { grid-template-columns: repeat(4,minmax(0,1fr)); }
+}
+@media (max-width: 1023px) {
+ .flash-header { flex-direction: column; align-items: stretch; gap: .75rem; }
+ .flash-nav { justify-content: flex-start; }
+}
+@media (max-width: 767px) {
+ .flash-dashboard header { position: static; padding: 12px; }
+ .flash-dashboard main { padding: 12px; }
+ .flash-nav { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; }
+ .flash-nav button { padding: 8px 4px; font-size: 13px; }
+ .flash-kitchen { grid-template-columns: minmax(0,1fr); }
+ .flash-dashboard main input, .flash-dashboard main select, .flash-dashboard main textarea, .flash-login input { font-size: 16px; }
+ .flash-dashboard main .p-5 { padding: 16px; }
+ .flash-login { padding: 12px; min-height: 100dvh; }
+ .flash-login .flash-shell { border-radius: 18px; }
+ .flash-login .flash-brand, .flash-login .flash-form { padding: 22px; }
+ .flash-employees { padding: 16px; }
+}
+@media (max-width: 380px) {
+ .flash-nav { grid-template-columns: repeat(2,minmax(0,1fr)); }
+ .flash-header h1 { font-size: 20px; }
+ .flash-login .flash-brand, .flash-login .flash-form { padding: 18px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+ .flash-dashboard header { position: static; }
+ .flash-login { place-items: start center; }
+}

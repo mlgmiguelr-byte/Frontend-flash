@@ -5,7 +5,7 @@ async function request(path, options = {}) {
   try {
     response = await fetch(`${API_URL}${path}`, {
       ...options,
-      headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+      headers: { 'Content-Type': 'application/json', ...(sessionStorage.getItem('flashToken') ? {Authorization: `Bearer ${sessionStorage.getItem('flashToken')}`} : {}), ...(options.headers || {}) },
     });
   } catch {
     throw new Error('Não foi possível conectar à API. Verifique se o backend está ativo.');
@@ -13,11 +13,17 @@ async function request(path, options = {}) {
 
   const contentType = response.headers.get('content-type') || '';
   const data = contentType.includes('json') ? await response.json() : null;
+  if (response.status === 401 && path !== "/auth/login") { sessionStorage.removeItem("flashToken"); window.dispatchEvent(new Event("flash-expired")); }
   if (!response.ok) throw new Error(data?.detail || data?.error || `Erro HTTP ${response.status}`);
   return data;
 }
 
 export const api = {
+  login: (payload) => request("/auth/login", {method:"POST",body:JSON.stringify(payload)}),
+  me: () => request("/auth/me"),
+  logout: () => request("/auth/logout", {method:"POST"}),
+  users: () => request("/auth/users"),
+  createUser: payload => request("/auth/users", {method:"POST",body:JSON.stringify(payload)}),
   health: () => request('/health'),
   getOrders: () => request('/orders'),
   createOrder: (payload) => request('/orders', { method: 'POST', body: JSON.stringify(payload) }),

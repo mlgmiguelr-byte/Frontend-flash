@@ -1,52 +1,26 @@
+import { Employees } from './Login.jsx';
 import React, { useState, useEffect } from 'react';
 import { api } from './services.js';
 import { Clock, Utensils, CheckCircle, ArrowRight, ShoppingBag, Trash2 } from 'lucide-react';
 
-export default function App() {
+export default function Dashboard({user, onLogout}) {
+  const admin = user.role === "ADMIN";
+  const kitchen = user.role === "COZINHA";
   const [orders, setOrders] = useState([]);
   const [products, setProducts] = useState([]);
   const [apiError, setApiError] = useState('');
   const [productForm, setProductForm] = useState({ name: '', description: '', price: '', image: '' });
   const [customers, setCustomers] = useState([]);
   const [customerForm, setCustomerForm] = useState({ name: '', phone: '', address: '' });
-  const [activeTab, setActiveTab] = useState('menu'); // 'menu' ou 'kitchen'
+  const [activeTab, setActiveTab] = useState(kitchen ? 'kitchen' : 'menu'); // 'menu' ou 'kitchen'
   const [cart, setCart] = useState([]);
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [customerAddress, setCustomerAddress] = useState('');
 
-  const fallbackMenuItems = [
-    { 
-      id: 1, 
-      name: 'Monstro X-Flash', 
-      price: 28.90, 
-      desc: 'Hambúrguer artesanal 180g, queijo duplo, bacon crocante, salada e molho especial.',
-      image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500&auto=format&fit=crop&q=60'
-    },
-    { 
-      id: 2, 
-      name: 'Combo Super Flash', 
-      price: 34.90, 
-      desc: 'X-Flash + Batata Rústica Pequena + Refrigerante Lata.',
-      image: 'https://images.unsplash.com/photo-1610614819513-58e34989848b?w=500&auto=format&fit=crop&q=60'
-    },
-    { 
-      id: 3, 
-      name: 'Batata Rústica Suprema', 
-      price: 18.50, 
-      desc: 'Batatas rústicas fritas com cheddar cremoso e bacon em cubos.',
-      image: 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=500&auto=format&fit=crop&q=60'
-    },
-    { 
-      id: 4, 
-      name: 'Milkshake de Morango', 
-      price: 14.00, 
-      desc: 'Milkshake cremoso de 400ml com calda de morango artesanal.',
-      image: 'https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=500&auto=format&fit=crop&q=60'
-    }
-  ];
+ 
 
-  const menuItems = products.length ? products : fallbackMenuItems;
+  const menuItems = products;
 
   // Buscar pedidos do backend
   const fetchOrders = async () => {
@@ -71,8 +45,7 @@ export default function App() {
 
   useEffect(() => {
     fetchOrders();
-    fetchProducts();
-    fetchCustomers();
+    if (!kitchen) { fetchProducts(); fetchCustomers(); }
     const interval = setInterval(fetchOrders, 3000);
     return () => clearInterval(interval);
   }, []);
@@ -168,10 +141,10 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-amber-50 text-slate-800">
+    <div className="flash-dashboard min-h-screen bg-amber-50 text-slate-800">
       {/* Cabeçalho */}
       <header className="bg-red-600 text-white p-4 shadow-lg sticky top-0 z-50">
-        <div className="max-w-6xl mx-auto flex justify-between items-center">
+        <div className="flash-header max-w-6xl mx-auto flex justify-between items-center">
           <div>
             <h1 className="text-2xl font-black italic tracking-wider flex items-center gap-2">
               <Utensils className="w-8 h-8 text-amber-300" />
@@ -179,31 +152,31 @@ export default function App() {
             </h1>
             <p className="text-xs text-amber-200 font-medium">O lanche mais rápido da cidade!</p>
           </div>
-          <div className="flex gap-2">
-            <button
+          <div className="flash-nav flex gap-2 flex-wrap">
+            {!kitchen && <button
               onClick={() => setActiveTab('menu')}
               className={`px-4 py-2 rounded-xl font-bold text-sm transition ${
                 activeTab === 'menu' ? 'bg-amber-400 text-red-950 shadow-md' : 'bg-red-700 hover:bg-red-800 text-white'
               }`}
             >
               Cardápio
-            </button>
-            <button
+            </button>}
+            {admin && <button
               onClick={() => setActiveTab('products')}
               className={`px-4 py-2 rounded-xl font-bold text-sm transition ${
                 activeTab === 'products' ? 'bg-amber-400 text-red-950 shadow-md' : 'bg-red-700 hover:bg-red-800 text-white'
               }`}
             >
               Produtos
-            </button>
-            <button
+            </button>}
+            {!kitchen && <button
               onClick={() => setActiveTab('customers')}
               className={`px-4 py-2 rounded-xl font-bold text-sm transition ${
                 activeTab === 'customers' ? 'bg-amber-400 text-red-950 shadow-md' : 'bg-red-700 hover:bg-red-800 text-white'
               }`}
             >
               Clientes
-            </button>
+            </button>}
             <button
               onClick={() => setActiveTab('kitchen')}
               className={`px-4 py-2 rounded-xl font-bold text-sm transition ${
@@ -212,6 +185,8 @@ export default function App() {
             >
               👨‍🍳 Cozinha
             </button>
+            {admin && <button onClick={() => setActiveTab("users")} className="px-4 py-2 rounded-xl bg-red-700 font-bold">Funcionários</button>}
+            <button onClick={onLogout} className="px-4 py-2 rounded-xl bg-red-950 font-bold">Sair</button>
           </div>
         </div>
       </header>
@@ -219,7 +194,7 @@ export default function App() {
       {/* Conteúdo Principal */}
       <main className="max-w-6xl mx-auto p-4 md:p-6">
         {apiError && <div role="alert" className="mb-4 rounded-lg bg-red-100 border border-red-300 p-3 text-sm text-red-800">{apiError}</div>}
-        {activeTab === 'customers' ? (
+        {activeTab === 'users' ? <Employees /> : activeTab === 'customers' ? (
           <section className="space-y-6">
             <div className="bg-white rounded-2xl p-5 shadow">
               <h2 className="text-xl font-black text-red-700 mb-4">CADASTRO DE CLIENTES</h2>
@@ -235,7 +210,7 @@ export default function App() {
               {customers.length === 0 ? <p className="text-sm text-slate-500">Nenhum cliente cadastrado.</p> : customers.map(customer => (
                 <div key={customer.id} className="border-b py-3 flex flex-wrap items-center justify-between gap-3">
                   <div><strong>{customer.name}</strong><p className="text-sm text-slate-600">{customer.phone} {customer.address ? `— ${customer.address}` : ''}</p></div>
-                  <button type="button" onClick={() => handleDeleteCustomer(customer)} aria-label={`Excluir cliente ${customer.name}`} title="Excluir cliente" className="inline-flex items-center gap-2 rounded-lg bg-red-100 px-3 py-2 text-sm font-bold text-red-700 transition hover:bg-red-200">
+                  <button disabled={!admin} type="button" onClick={() => handleDeleteCustomer(customer)} aria-label={`Excluir cliente ${customer.name}`} title="Excluir cliente" className="inline-flex items-center gap-2 rounded-lg bg-red-100 px-3 py-2 text-sm font-bold text-red-700 transition hover:bg-red-200">
                     <Trash2 className="h-4 w-4" /> Excluir
                   </button>
                 </div>
@@ -371,7 +346,7 @@ export default function App() {
               <p className="text-xs text-amber-200">Gerencie a preparação dos lanches em tempo real</p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="flash-kitchen grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               {/* 1. Pendentes */}
               <div className="bg-amber-100 p-4 rounded-2xl border-2 border-amber-300">
                 <div className="flex items-center gap-2 mb-4 text-amber-900 font-black text-lg border-b-2 border-amber-300 pb-2">
@@ -391,6 +366,7 @@ export default function App() {
                     <div className="mt-4 flex justify-between items-center pt-2 border-t">
                       <span className="font-extrabold text-sm text-red-600">R$ {Number(order.total).toFixed(2)}</span>
                       <button
+                        disabled={!admin && !kitchen}
                         onClick={() => moveOrderStatus(order.id, 'preparacao')}
                         className="bg-amber-400 hover:bg-amber-500 text-red-900 font-extrabold text-xs px-3 py-2 rounded-lg flex items-center gap-1 transition shadow"
                       >
@@ -420,6 +396,7 @@ export default function App() {
                     <div className="mt-4 flex justify-between items-center pt-2 border-t">
                       <span className="font-extrabold text-sm text-red-600">R$ {Number(order.total).toFixed(2)}</span>
                       <button
+                        disabled={!admin && !kitchen}
                         onClick={() => moveOrderStatus(order.id, 'concluido')}
                         className="bg-orange-500 hover:bg-orange-600 text-white font-extrabold text-xs px-3 py-2 rounded-lg flex items-center gap-1 transition shadow"
                       >
@@ -445,6 +422,7 @@ export default function App() {
                     <p className="text-sm font-bold text-slate-800 mt-2">{order.items}</p>
                     <div className="mt-4 pt-2 border-t flex justify-end">
                       <button
+                        disabled={!admin && !kitchen}
                         onClick={() => moveOrderStatus(order.id, 'entregue')}
                         className="bg-green-600 hover:bg-green-700 text-white font-black text-xs px-3 py-2 rounded-lg transition shadow flex items-center gap-1"
                       >
@@ -472,6 +450,7 @@ export default function App() {
                       <span className="text-xs font-extrabold text-slate-500 uppercase">Finalizado</span>
                       <button
                         type="button"
+                        disabled={!admin}
                         onClick={() => handleDeleteDeliveredOrder(order)}
                         aria-label={`Excluir pedido ${String(order.id).slice(0, 5)}`}
                         title="Excluir pedido entregue"
