@@ -19,6 +19,9 @@ async function request(path, options = {}) {
 }
 
 export const api = {
+  professor: code => request('/auth/professor',{method:'POST',body:JSON.stringify({code})}),
+  deleteUser: id => request(`/auth/users/${id}`,{method:'DELETE'}),
+  setUserActive: (id,active) => request(`/auth/users/${id}`,{method:'PATCH',body:JSON.stringify({active})}),
   login: (payload) => request("/auth/login", {method:"POST",body:JSON.stringify(payload)}),
   me: () => request("/auth/me"),
   logout: () => request("/auth/logout", {method:"POST"}),

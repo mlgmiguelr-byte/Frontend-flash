@@ -18,9 +18,38 @@ export default function Dashboard({user, onLogout}) {
   const [customerPhone, setCustomerPhone] = useState('');
   const [customerAddress, setCustomerAddress] = useState('');
 
- 
+  const fallbackMenuItems = [
+    { 
+      id: 1, 
+      name: 'Monstro X-Flash', 
+      price: 28.90, 
+      desc: 'Hambúrguer artesanal 180g, queijo duplo, bacon crocante, salada e molho especial.',
+      image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500&auto=format&fit=crop&q=60'
+    },
+    { 
+      id: 2, 
+      name: 'Combo Super Flash', 
+      price: 34.90, 
+      desc: 'X-Flash + Batata Rústica Pequena + Refrigerante Lata.',
+      image: 'https://images.unsplash.com/photo-1610614819513-58e34989848b?w=500&auto=format&fit=crop&q=60'
+    },
+    { 
+      id: 3, 
+      name: 'Batata Rústica Suprema', 
+      price: 18.50, 
+      desc: 'Batatas rústicas fritas com cheddar cremoso e bacon em cubos.',
+      image: 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=500&auto=format&fit=crop&q=60'
+    },
+    { 
+      id: 4, 
+      name: 'Milkshake de Morango', 
+      price: 14.00, 
+      desc: 'Milkshake cremoso de 400ml com calda de morango artesanal.',
+      image: 'https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=500&auto=format&fit=crop&q=60'
+    }
+  ];
 
-  const menuItems = products;
+  const menuItems = products.length ? products : fallbackMenuItems;
 
   // Buscar pedidos do backend
   const fetchOrders = async () => {
@@ -194,7 +223,7 @@ export default function Dashboard({user, onLogout}) {
       {/* Conteúdo Principal */}
       <main className="max-w-6xl mx-auto p-4 md:p-6">
         {apiError && <div role="alert" className="mb-4 rounded-lg bg-red-100 border border-red-300 p-3 text-sm text-red-800">{apiError}</div>}
-        {activeTab === 'users' ? <Employees /> : activeTab === 'customers' ? (
+        {activeTab === 'users' ? <Employees currentUser={user} /> : activeTab === 'customers' ? (
           <section className="space-y-6">
             <div className="bg-white rounded-2xl p-5 shadow">
               <h2 className="text-xl font-black text-red-700 mb-4">CADASTRO DE CLIENTES</h2>
